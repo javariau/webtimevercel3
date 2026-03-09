@@ -22,11 +22,27 @@ const rateLimit = require('express-rate-limit');
 const app = express();
 const PORT = process.env.PORT || 9090;
 
-// Update CORS untuk mengizinkan Vercel dan Domain Anda
+// Update CORS untuk mengizinkan Vercel dan Domain Anda secara Eksplisit
+const allowedOrigins = [
+  'https://timetrack.my.id',
+  'http://localhost:9090',
+  'http://127.0.0.1:9090'
+];
+
 app.use(cors({
-    origin: '*', // Izinkan semua origin untuk sementara (debug)
+    origin: function (origin, callback) {
+      // allow requests with no origin (like mobile apps or curl requests)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.indexOf(origin) === -1) {
+        // Jika origin tidak ada di list, tetap izinkan sementara untuk debug
+        // return callback(new Error('The CORS policy for this site does not allow access from the specified Origin.'), false);
+        return callback(null, true); 
+      }
+      return callback(null, true);
+    },
     methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'apikey'],
+    credentials: true
 }));
 app.options('*', cors()); // Enable Pre-Flight
 
